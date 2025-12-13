@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Jack Sherwood — Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    /* ---------- Base ---------- */
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #fff;
+      color: #111;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      padding: 0;
+      background: none;
+      font-family: inherit;
+    }
+
+    button:focus {
+      outline: none;
+    }
+
+    /* ---------- Top Hero (replaces top bar) ---------- */
+    .topbar {
+      position: relative;
+      height: 33vh;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px 20px;
+      background: transparent;
+      border: none;
+      z-index: 1;
+    }
+
+    .topbar .name {
+      font-weight: 700;
+      font-size: 2.25rem;
+      letter-spacing: 0.2px;
+    }
+
+    .topbar nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    .topbar nav a {
+      margin-left: 0;
+      font-size: 1rem;
+      color: #444;
+    }
+
+    .topbar nav a:hover {
+      color: #000;
+    }
+
+    /* ---------- Content ---------- */
+    .content {
+    padding-top: 0;
+    padding-bottom: 120px;
+    padding-inline: clamp(16px, 5vw, 120px);
+    max-width: 1600px;
+    margin-inline: auto;
+    }
+
+    /* ---------- Grid ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      grid-auto-flow: dense;
+      gap: 12px;
+    }
+
+    .item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .item:hover {
+      transform: translateY(-2px);
+    }
+
+    .item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s;
+    }
+
+    .item:hover img {
+      opacity: 0.3;
+    }
+
+    .item-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      flex-direction: column;
+    }
+
+    .item:hover .item-overlay {
+      opacity: 1;
+    }
+
+    .item-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #fff;
+      text-align: center;
+    }
+
+    .item-label {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* width spans */
+    .w2 { grid-column: span 2; }
+    .w3 { grid-column: span 3; }
+
+    /* height spans */
+    .h2 { grid-row: span 2; }
+    .h3 { grid-row: span 3; }
+
+    /* ---------- Modal ---------- */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 8px;
+      max-width: 800px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f5f5f5;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .modal-close:hover {
+      background: #e5e5e5;
+    }
+
+    .modal-image {
+      width: 100%;
+      display: block;
+    }
+
+    .modal-body {
+      padding: 24px 32px 32px;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 12px 0;
+    }
+
+    .modal-description {
+      color: #555;
+      line-height: 1.6;
+      margin: 0 0 24px 0;
+    }
+
+    .modal-link {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #111;
+      color: #fff;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .modal-link:hover {
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="name">Jack Sherwood</div>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="content" id="projects">
+    <div class="grid">
+
+      <!-- 1x1 -->
+      <button class="item" data-modal="modal-1">
+        <img src="https://picsum.photos/152/152?random=1" alt="E-commerce Platform">
+        <div class="item-overlay">
+          <div class="item-text">E-commerce Platform</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <!-- 2x2 -->
+      <button class="item w2 h2" data-modal="modal-2">
+        <img src="https://picsum.photos/316/316?random=2" alt="Mobile App Design">
+        <div class="item-overlay">
+          <div class="item-text">Mobile App Design</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <!-- 3x2 -->
+      <button class="item w3 h2" data-modal="modal-3">
+        <img src="https://picsum.photos/480/316?random=3" alt="Dashboard Analytics">
+        <div class="item-overlay">
+          <div class="item-text">Dashboard Analytics</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <!-- tall -->
+      <button class="item h3" data-modal="modal-4">
+        <img src="https://picsum.photos/152/480?random=4" alt="Branding Package">
+        <div class="item-overlay">
+          <div class="item-text">Branding Package</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <button class="item w2" data-modal="modal-5">
+        <img src="https://picsum.photos/316/152?random=5" alt="Web Development">
+        <div class="item-overlay">
+          <div class="item-text">Web Development</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <button class="item w2 h3" data-modal="modal-6">
+        <img src="https://picsum.photos/316/480?random=6" alt="UI Kit">
+        <div class="item-overlay">
+          <div class="item-text">UI Kit</div>
+          <div class="item-label">Click to view</div>
+        </div>
+      </button>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=7" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #7</div>
+        </div>
+      </a>
+
+      <a class="item w3 h3">
+        <img src="https://picsum.photos/480/480?random=8" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #8</div>
+        </div>
+      </a>
+
+      <a class="item h2">
+        <img src="https://picsum.photos/152/316?random=9" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #9</div>
+        </div>
+      </a>
+
+      <a class="item w2 h2">
+        <img src="https://picsum.photos/316/316?random=10" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #10</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=11" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #11</div>
+        </div>
+      </a>
+
+      <a class="item w3">
+        <img src="https://picsum.photos/480/152?random=12" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #12</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=5" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #13</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=7" alt="Portfolio piece">
+        <div class="item-overlay">
+          <div class="item-text">Project #14</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=15" alt="Project #15">
+        <div class="item-overlay">
+          <div class="item-text">Project #15</div>
+        </div>
+      </a>
+
+      <a class="item w2">
+        <img src="https://picsum.photos/316/152?random=16" alt="Project #16">
+        <div class="item-overlay">
+          <div class="item-text">Project #16</div>
+        </div>
+      </a>
+
+      <a class="item h2">
+        <img src="https://picsum.photos/152/316?random=17" alt="Project #17">
+        <div class="item-overlay">
+          <div class="item-text">Project #17</div>
+        </div>
+      </a>
+
+      <a class="item w3">
+        <img src="https://picsum.photos/480/152?random=18" alt="Project #18">
+        <div class="item-overlay">
+          <div class="item-text">Project #18</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=19" alt="Project #19">
+        <div class="item-overlay">
+          <div class="item-text">Project #19</div>
+        </div>
+      </a>
+
+      <a class="item w2 h2">
+        <img src="https://picsum.photos/316/316?random=20" alt="Project #20">
+        <div class="item-overlay">
+          <div class="item-text">Project #20</div>
+        </div>
+      </a>
+
+      <a class="item h3">
+        <img src="https://picsum.photos/152/480?random=21" alt="Project #21">
+        <div class="item-overlay">
+          <div class="item-text">Project #21</div>
+        </div>
+      </a>
+
+      <a class="item w3 h2">
+        <img src="https://picsum.photos/480/316?random=22" alt="Project #22">
+        <div class="item-overlay">
+          <div class="item-text">Project #22</div>
+        </div>
+      </a>
+
+      <a class="item">
+        <img src="https://picsum.photos/152/152?random=23" alt="Project #23">
+        <div class="item-overlay">
+          <div class="item-text">Project #23</div>
+        </div>
+      </a>
+
+      <a class="item w2">
+        <img src="https://picsum.photos/316/152?random=24" alt="Project #24">
+        <div class="item-overlay">
+          <div class="item-text">Project #24</div>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- Modals -->
+  <div id="modal-1" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=1" alt="E-commerce Platform" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">E-commerce Platform</h2>
+        <p class="modal-description">
+          A modern, responsive e-commerce platform built with React and Node.js. Features include a dynamic product catalog, secure payment integration with Stripe, user authentication, and an admin dashboard for inventory management. The platform supports multiple currencies and languages, with optimized performance achieving 90+ Lighthouse scores.
+        </p>
+        <a href="#" class="modal-link">View Project</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-2" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=2" alt="Mobile App Design" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">Mobile App Design</h2>
+        <p class="modal-description">
+          Complete UI/UX design for a fitness tracking mobile application. Includes wireframes, high-fidelity mockups, and interactive prototypes created in Figma. The design system features a comprehensive component library, accessibility standards compliance (WCAG 2.1 AA), and smooth micro-interactions. Tested with over 50 users during the discovery phase.
+        </p>
+        <a href="#" class="modal-link">View Prototype</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-3" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=3" alt="Dashboard Analytics" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">Dashboard Analytics</h2>
+        <p class="modal-description">
+          Enterprise-grade analytics dashboard built with Vue.js and D3.js. Real-time data visualization with interactive charts, custom report generation, and advanced filtering capabilities. Handles millions of data points with optimized rendering. Includes dark mode, responsive design, and integrates with major data sources including Google Analytics and Mixpanel.
+        </p>
+        <a href="#" class="modal-link">View Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-4" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=4" alt="Branding Package" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">Branding Package</h2>
+        <p class="modal-description">
+          Complete brand identity package for a tech startup including logo design, color palette, typography system, and brand guidelines. Deliverables include business cards, email templates, social media assets, and presentation templates. The branding is versatile across digital and print mediums while maintaining visual consistency and recognition.
+        </p>
+        <a href="#" class="modal-link">View Brand Guide</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-5" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=5" alt="Web Development" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">Web Development</h2>
+        <p class="modal-description">
+          Full-stack web development project using Next.js, TypeScript, and PostgreSQL. Implements server-side rendering for optimal SEO, static site generation for performance, and API routes for backend functionality. Includes authentication with NextAuth.js, database migrations with Prisma, and deployment on Vercel with automatic scaling and edge functions.
+        </p>
+        <a href="#" class="modal-link">View Website</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-6" class="modal">
+    <div class="modal-content">
+      <button class="modal-close">&times;</button>
+      <img src="https://picsum.photos/800/400?random=6" alt="UI Kit" class="modal-image">
+      <div class="modal-body">
+        <h2 class="modal-title">Comprehensive UI Kit</h2>
+        <p class="modal-description">
+          A complete design system and UI kit containing 200+ components across multiple categories including buttons, forms, navigation, modals, and data visualization components. Available in Figma, Storybook, and as an npm package. Includes comprehensive documentation, accessibility guidelines, and usage examples. Supports theming with both light and dark modes.
+        </p>
+        <a href="#" class="modal-link">View Components</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Modal functionality
+    const modals = document.querySelectorAll('.modal');
+    const modalButtons = document.querySelectorAll('[data-modal]');
+    const closeButtons = document.querySelectorAll('.modal-close');
+
+    modalButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+        const modalId = button.getAttribute('data-modal');
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    closeButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const modal = button.closest('.modal');
+        if (modal) {
+          modal.classList.remove('active');
+          document.body.style.overflow = 'auto';
+        }
+      });
+    });
+
+    modals.forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+          document.body.style.overflow = 'auto';
+        }
+      });
+    });
+
+    // Keyboard escape to close modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modals.forEach(modal => {
+          if (modal.classList.contains('active')) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
